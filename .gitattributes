@@ -1,0 +1,2 @@
+# 统一换行，避免 Windows 下反复出现 CRLF 提示
+* text=auto eol=lf
