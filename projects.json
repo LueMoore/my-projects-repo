@@ -84,6 +84,13 @@
     "category": "沙盘与微缩"
   },
   {
+    "name": "search-studio",
+    "title": "Search Studio · CS50 风格寻路算法可视化",
+    "desc": "在同一张网格上逐步对比 DFS、BFS、Dijkstra、Greedy Best-First 与 A* 的 frontier、visited 与最终路径，CS50 教学风格。",
+    "category": "交互与可视化",
+    "path": "projects/search-studio"
+  },
+  {
     "name": "shop",
     "title": "甜蜜小屋 · Three.js 卡通小镇店门口",
     "desc": "three.js 卡通小镇的甜品店门口，清晨光线、环绕漫游与定位视角随手切换。",

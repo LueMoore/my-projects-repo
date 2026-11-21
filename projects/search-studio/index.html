@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07090c">
+    <meta name="description" content="CS50 风格的可视化：逐步观察 DFS、BFS、Dijkstra、Greedy Best-First 与 A* 如何探索同一张地图。">
+    <title>Search Studio · CS50 风格寻路算法可视化</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23ef2b2d'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-size='26' font-weight='700' fill='white'%3ECS50%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="page-grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#top" aria-label="Search Studio 首页">
+          <span class="brand-mark">CS50</span>
+          <span class="brand-copy">
+            <strong>Search Studio</strong>
+            <span>Algorithms, visualized</span>
+          </span>
+        </a>
+        <div class="top-meta">
+          <span class="lecture-pill"><i aria-hidden="true"></i>Interactive lecture</span>
+          <span class="week-tag">Week 0 · Search</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page" id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-rule" aria-hidden="true"></span>
+            <span>CS50 · Algorithms</span>
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>Interactive notes</span>
+          </div>
+          <h1 id="hero-title">
+            <span>This is search.</span>
+            <em>找一条路，<br>看懂搜索。</em>
+          </h1>
+          <p class="lede">
+            同一张地图，五种策略。搜索不是“找到答案”这么简单——真正决定效率的，
+            是每一步先看谁。把注意力放在 <strong>frontier</strong> 上。
+          </p>
+        </div>
+
+        <aside class="hero-note">
+          <span class="note-label">THE QUESTION</span>
+          <p>从 <b>S</b> 到 <b>G</b>，<br>计算机到底先看哪里？</p>
+          <div class="note-equation"><span>frontier</span> → node → neighbors</div>
+          <div class="note-foot">拖动、修改、重放。实验比结论更重要。</div>
+        </aside>
+      </section>
+
+      <nav class="algo-bar" aria-label="选择搜索算法">
+        <button class="algo-tab" type="button" data-algo="dfs" aria-pressed="false" style="--tab:#ff6565;--tab-rgb:255,101,101">
+          <span class="algo-index">01</span>
+          <span class="algo-name"><b>DFS</b><small>深度优先</small></span>
+          <span class="algo-mark" aria-hidden="true">↳</span>
+        </button>
+        <button class="algo-tab" type="button" data-algo="bfs" aria-pressed="true" style="--tab:#58a6ff;--tab-rgb:88,166,255">
+          <span class="algo-index">02</span>
+          <span class="algo-name"><b>BFS</b><small>广度优先</small></span>
+          <span class="algo-mark" aria-hidden="true">⇢</span>
+        </button>
+        <button class="algo-tab" type="button" data-algo="dijkstra" aria-pressed="false" style="--tab:#bd93ff;--tab-rgb:189,147,255">
+          <span class="algo-index">03</span>
+          <span class="algo-name"><b>Dijkstra</b><small>迪杰斯特拉</small></span>
+          <span class="algo-mark" aria-hidden="true">◎</span>
+        </button>
+        <button class="algo-tab" type="button" data-algo="greedy" aria-pressed="false" style="--tab:#ffc857;--tab-rgb:255,200,87">
+          <span class="algo-index">04</span>
+          <span class="algo-name"><b>Greedy</b><small>贪心最佳优先</small></span>
+          <span class="algo-mark" aria-hidden="true">↗</span>
+        </button>
+        <button class="algo-tab" type="button" data-algo="astar" aria-pressed="false" style="--tab:#46e3a2;--tab-rgb:70,227,162">
+          <span class="algo-index">05</span>
+          <span class="algo-name"><b>A*</b><small>A-star</small></span>
+          <span class="algo-mark" aria-hidden="true">✦</span>
+        </button>
+      </nav>
+
+      <section class="workspace" aria-label="搜索算法实验台">
+        <div class="lab-card">
+          <div class="lab-top">
+            <div>
+              <span class="kicker" id="labKicker">SEARCH LAB · BFS</span>
+              <h2 id="boardTitle">Breadth-First Search</h2>
+            </div>
+            <div class="run-state" id="runState" data-state="ready" aria-live="polite">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="runStateText">Ready</span>
+            </div>
+          </div>
+
+          <div class="board-wrap">
+            <div class="board-shell">
+              <div class="board" id="board" role="grid" aria-label="搜索网格。使用墙、起点、终点工具编辑地图。"></div>
+            </div>
+          </div>
+
+          <div class="board-status" aria-live="polite">
+            <span id="boardMessage">初始化：把起点放进 frontier。</span>
+            <span id="frameCounter">STEP 000 / 000</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <span id="progressBar"></span>
+          </div>
+
+          <div class="controls">
+            <div class="control-group primary-controls">
+              <button class="btn btn-primary" id="playBtn" type="button">
+                <span class="btn-icon" id="playIcon" aria-hidden="true"></span>
+                <span id="playLabel">Run</span>
+              </button>
+              <button class="btn btn-ghost" id="stepBtn" type="button">Step</button>
+              <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+            </div>
+
+            <div class="tool-group" role="group" aria-label="地图编辑工具">
+              <button class="tool-btn is-active" type="button" data-tool="wall" aria-pressed="true">
+                <span class="tool-icon tool-wall" aria-hidden="true"></span>墙
+              </button>
+              <button class="tool-btn" type="button" data-tool="start" aria-pressed="false">
+                <span class="tool-icon tool-start" aria-hidden="true">S</span>起点
+              </button>
+              <button class="tool-btn" type="button" data-tool="goal" aria-pressed="false">
+                <span class="tool-icon tool-goal" aria-hidden="true">G</span>终点
+              </button>
+            </div>
+
+            <label class="speed-control">
+              <span>Speed</span>
+              <input id="speedRange" type="range" min="1" max="5" step="1" value="5">
+              <output id="speedOutput" for="speedRange">5×</output>
+            </label>
+
+            <button class="btn btn-outline" id="newMazeBtn" type="button">New maze</button>
+          </div>
+
+          <div class="legend">
+            <span class="legend-item"><i class="swatch swatch-frontier" aria-hidden="true"></i>frontier</span>
+            <span class="legend-item"><i class="swatch swatch-visited" aria-hidden="true"></i>visited</span>
+            <span class="legend-item"><i class="swatch swatch-path" aria-hidden="true"></i>path</span>
+            <span class="legend-item"><i class="swatch swatch-wall" aria-hidden="true"></i>wall</span>
+            <span class="legend-item" id="heuristicLegend" hidden><i class="swatch swatch-heuristic" aria-hidden="true">h</i>h(n) 曼哈顿距离</span>
+            <span class="legend-hint">拖动画墙 · 点击工具切换</span>
+            <button class="text-btn" id="clearWallsBtn" type="button">Clear walls</button>
+          </div>
+        </div>
+
+        <aside class="inspector">
+          <section class="panel readout">
+            <div class="panel-topline">
+              <span class="kicker" id="algoKicker">BFS / QUEUE</span>
+              <span class="guarantee" id="guarantee">Shortest path</span>
+            </div>
+            <h2 id="sideTitle">Breadth-First Search</h2>
+            <p class="side-summary" id="sideSummary"></p>
+
+            <div class="stats" aria-label="搜索统计">
+              <div><span>Visited</span><strong id="visitedStat">0</strong></div>
+              <div><span>Frontier</span><strong id="frontierStat">1</strong></div>
+              <div><span>Path</span><strong id="pathStat">—</strong></div>
+            </div>
+
+            <div class="decision-card" id="decisionCard">
+              <div class="decision-head">
+                <span>CHOOSING NEXT</span>
+                <span class="decision-badge" id="decisionBadge">FIFO</span>
+              </div>
+              <div class="decision-formula" id="decisionFormula">next = queue.dequeue()</div>
+              <div class="decision-pick">
+                <span>SELECTED</span>
+                <strong id="decisionPick">—</strong>
+              </div>
+              <p class="decision-detail" id="decisionDetail"></p>
+            </div>
+
+            <div class="current-node">
+              <div class="current-node-head">
+                <span>CURRENT NODE</span>
+                <strong id="currentCoord">—</strong>
+              </div>
+              <div class="node-values">
+                <span data-metric="g">g <b id="currentG">—</b></span>
+                <span data-metric="h">h <b id="currentH">—</b></span>
+                <span data-metric="f">f <b id="currentF">—</b></span>
+              </div>
+            </div>
+
+            <div class="frontier-block">
+              <div class="frontier-head">
+                <span id="frontierLabel">FRONTIER · QUEUE</span>
+                <span id="frontierCount">1</span>
+              </div>
+              <div class="frontier-list" id="frontierList" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <section class="panel code-panel">
+            <div class="panel-topline">
+              <span class="kicker">PSEUDOCODE</span>
+              <span class="code-tag" id="codeTag">queue</span>
+            </div>
+            <div class="pseudocode" id="pseudocode" aria-label="当前算法伪代码"></div>
+            <p class="code-note" id="codeNote"></p>
+          </section>
+        </aside>
+      </section>
+
+      <section class="compare-panel" aria-labelledby="compare-title">
+        <div class="compare-head">
+          <div>
+            <span class="kicker">FAIR TEST</span>
+            <h2 id="compare-title">同一张地图，谁更高效？</h2>
+            <p>路径长度看“答得好不好”，访问节点数看“找得累不累”。</p>
+          </div>
+          <button class="btn btn-outline compare-btn" id="compareBtn" type="button">Run all five</button>
+        </div>
+        <div class="compare-body" id="compareBody">
+          <div class="compare-empty">
+            <span class="empty-glyph" aria-hidden="true">↗</span>
+            <div>
+              <strong>先做一次公平比较</strong>
+              <p>在不起动画的情况下，让五种算法跑完当前地图。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Search Studio · a teaching visualization</span>
+        <span>Visual style inspired by CS50. Not an official CS50 product.</span>
+      </footer>
+    </main>
+
+    <noscript>这个可视化需要启用 JavaScript。</noscript>
+    <script src="search.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
