@@ -30,7 +30,7 @@
   {
     "name": "keybord-piano",
     "title": "键盘钢琴 · Keyboard Piano",
-    "desc": "用电脑键盘演奏的钢琴，8 种音色由 Web Audio 实时合成，支持延音踏板、八度切换与鼠标滑奏。",
+    "desc": "用电脑键盘演奏的钢琴：14 种音色（键盘 / 低音 / 鼓）由 Web Audio 实时合成，多轨录音回放，音量与混响可调，支持八度切换、延音踏板，并能导出 MP3 / WAV 与工程 JSON。",
     "path": "projects/keybord-piano",
     "category": "交互与可视化"
   },
@@ -85,8 +85,8 @@
   },
   {
     "name": "search-studio",
-    "title": "Search Studio · CS50 风格寻路算法可视化",
-    "desc": "在同一张网格上逐步对比 DFS、BFS、Dijkstra、Greedy Best-First 与 A* 的 frontier、visited 与最终路径，CS50 教学风格。",
+    "title": "Search Studio · 寻路算法可视化",
+    "desc": "在同一张网格上逐步对比 DFS、BFS、Dijkstra、Greedy Best-First 与 A* 的 frontier、visited 与最终路径。",
     "category": "交互与可视化",
     "path": "projects/search-studio"
   },
